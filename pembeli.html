@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+    <meta charset="UTF-8">
+    <title>Katalog Toko - GO-Hub MultiTenant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      .bg-pattern {
+        background-image: radial-gradient(circle, #93c5fd 1.5px, transparent 1.5px);
+        background-size: 24px 24px;
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        color: #333;
+        overflow-x: hidden;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .app-wrapper {
+        width: 100%;
+        max-width: 900px;
+        margin: 0 auto;
+        height: auto;
+        position: relative;
+        padding: 16px;
+        padding-bottom: 140px;
+      }
+
+      .header {
+        text-align: center;
+        background: white;
+        padding: 24px 16px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+      }
+      .header img {
+        width: 100%;
+        max-width: 160px;
+        height: auto;
+        display: block;
+        margin: 0 auto 12px auto;
+        border-radius: 8px;
+        object-fit: contain;
+      }
+      .store-submsg { color: #137333; font-size: 13px; margin-top: 4px; font-weight: 500; }
+
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      @media (min-width: 480px) {
+        .product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      }
+      @media (min-width: 768px) {
+        .product-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+      }
+
+      .product-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        height: 100%;
+        transition: transform 0.2s;
+      }
+      .product-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      }
+      .product-card img { width: 100%; height: 140px; object-fit: cover; background: #f1f3f4; }
+      @media (min-width: 600px) {
+        .product-card img { height: 160px; }
+      }
+
+      .product-content { padding: 12px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+      .btn-box-area { margin-top: 10px; display: flex; align-items: center; justify-content: center; width: 100%; }
+
+      .cart-bar {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        padding: 14px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+        z-index: 99999 !important;
+        border-radius: 20px 20px 0 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.9);
+        padding-bottom: calc(14px + env(safe-area-inset-bottom));
+      }
+
+      @media (min-width: 768px) {
+        .cart-bar {
+          left: 50% !important;
+          right: auto !important;
+          transform: translateX(-50%) !important;
+          width: 100% !important;
+          max-width: 500px !important;
+          border-radius: 20px 20px 20px 20px;
+          bottom: 20px !important;
+        }
+      }
+
+      .btn-qty-box { display: flex; align-items: center; justify-content: space-between; width: 100%; background: #f1f3f4; border-radius: 8px; padding: 3px; }
+      .btn-qty { background: #1a73e8; color: white; border: none; width: 34px; height: 34px; border-radius: 6px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+      .btn-add-initial { background: #1a73e8; color: white; border: none; width: 100%; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; text-align: center; min-height: 40px; }
+      .btn-confirm { background: #2e7d32; color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 15px; min-height: 44px; box-shadow: 0 4px 12px rgba(46,125,50,0.3); }
+
+      .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; z-index: 1000000; padding: 20px; }
+      .modal-body { background: white; padding: 24px; border-radius: 16px; width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+      input, select { width: 100%; min-height: 48px; padding: 12px; margin-top: 6px; margin-bottom: 12px; border: 1.5px solid #dadce0; border-radius: 10px; font-size: 16px; outline: none; }
+      .badge-disc { background: #c5221f; color: white; font-size: 10px; font-weight: bold; padding: 2px 5px; border-radius: 4px; margin-left: 4px; }
+      .old-price { text-decoration: line-through; color: #666; font-size: 11px; display: block; }
+    </style>
+</head>
+<body class="bg-pattern bg-gradient-to-br from-sky-50 via-blue-50 to-indigo-100">
+
+<div class="app-wrapper">
+    <div class="header" style="position: relative; text-align: center; padding: 20px 15px 15px 15px;">
+        <div style="position: absolute; top: 10px; right: 15px; display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 10px; color: #64748b; font-weight: 500;">Supported by</span>
+            <img src="https://lh3.googleusercontent.com/d/1hjI4f6Iu61M22wItFJRu7FJ6TVj-JkkJ" alt="GO-Hub" style="height: 18px; width: auto; object-fit: contain;">
+        </div>
+
+        <div style="margin-top: 10px;">
+            <img id="storeLogo" src="https://lh3.googleusercontent.com/d/1d2FnJnSE2UsjfrmvVO8EAD6hMojOhnrp" alt="Logo Toko" style="max-height: 80px; max-width: 200px; margin: 0 auto 8px auto; display: block; object-fit: contain;">
+            <h3 id="storeTitle" style="margin: 4px 0; font-size: 20px; color: #1e293b; font-weight: 700;">Memuat Toko...</h3>
+            <div id="storeSubMsg" class="store-submsg" style="font-size: 13px; color: #64748b;"></div>
+        </div>
+    </div>
+
+    <div id="productList" class="product-grid"></div>
+</div>
+
+<div class="cart-bar" id="cartBar" style="display:none;">
+    <div>
+        <div style="font-size: 12px; color: #5f6368;">Total (<span id="cartQty">0</span> produk)</div>
+        <div style="font-size: 16px; font-weight: 700; color: #c5221f;" id="cartTotal">Rp 0</div>
+    </div>
+    <button class="btn-confirm" onclick="bukaModalTrx()">Konfirmasi</button>
+</div>
+
+<div class="modal" id="trxModal">
+    <div class="modal-body">
+        <h3 style="margin-top:0; color: #1a73e8; font-size: 18px;">Detail Pembeli</h3>
+        <label>Nama Lengkap:</label>
+        <input type="text" id="buyerName" placeholder="Nama Lengkap Anda">
+        <label>Nomor WhatsApp:</label>
+        <input type="tel" id="buyerWa" placeholder="08xxxxxxxxxx">
+        <label>Metode Pembayaran:</label>
+        <select id="metodePembayaran">
+            <option value="COD">COD (Bayar di Tempat)</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="QRIS">QRIS</option>
+        </select>
+        <button class="btn-confirm" style="width:100%; margin-top:8px;" onclick="prosesOrderWA()">🚀 Kirim Pesanan ke WhatsApp</button>
+        <button style="width:100%; margin-top:8px; background:#5f6368; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer;" onclick="tutupModalTrx()">Batal</button>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMiYZVboQ230VSt1FZSEM9wWuHijJEeenc9Jna6e7BsGKOA3taBV1hCo6oiQzsnf1S/exec";
+
+    function callBackend(action, payload) {
+        return fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: action, payload: payload || {} })
+        }).then(function(res) { return res.json(); });
+    }
+
+    let storeId = "";
+    let storeWa = "";
+    let products = [];
+    let cart = {};
+
+    window.onload = function() {
+        var urlParams = new URLSearchParams(window.location.search);
+        var urlStore = urlParams.get('store');
+        if (urlStore) { storeId = urlStore.trim(); }
+
+        if (!storeId) {
+            document.getElementById('storeTitle').innerText = "Store ID tidak ditemukan";
+            return;
+        }
+
+        callBackend("getKatalogPembeli", { storeId: storeId })
+            .then(function(data) {
+                if (!data || data.status !== "success") {
+                    document.getElementById('storeTitle').innerText = "Toko tidak ditemukan";
+                    return;
+                }
+                if (data.isBanned) {
+                    document.getElementById('storeTitle').innerText = "Toko tidak aktif";
+                    if (data.pesanStatus) document.getElementById('storeSubMsg').innerText = data.pesanStatus;
+                    return;
+                }
+                if (data.namaToko) document.getElementById('storeTitle').innerText = data.namaToko;
+                if (data.logoToko) document.getElementById('storeLogo').src = data.logoToko;
+                if (data.pesanStatus) document.getElementById('storeSubMsg').innerText = data.pesanStatus;
+                storeWa = data.whatsappToko || "";
+                products = data.products || [];
+                renderProducts();
+            })
+            .catch(function(err) {
+                console.error("Gagal memuat katalog:", err);
+                document.getElementById('storeTitle').innerText = "Gagal memuat katalog";
+            });
+    };
+
+    function renderProducts() {
+        let html = "";
+        products.forEach(function(p) {
+            let hg = Number(p.harga) || 0;
+            let disc = Number(p.diskon) || 0;
+            let stok = Number(p.stok) || 0;
+            let isHabis = stok <= 0;
+
+            let priceHtml = "";
+            if (disc > 0) {
+                let hargaAkhir = hg - (hg * (disc / 100));
+                priceHtml = `
+                    <div>
+                        <span class="old-price">Rp ${hg.toLocaleString('id-ID')}</span>
+                        <strong style="color:#c5221f;">Rp ${hargaAkhir.toLocaleString('id-ID')}</strong>
+                        <span class="badge-disc">${disc}%</span>
+                    </div>
+                `;
+            } else {
+                priceHtml = `
+                    <div>
+                        <strong style="color:#202124;">Rp ${hg.toLocaleString('id-ID')}</strong>
+                    </div>
+                `;
+            }
+
+            let stockInfo = isHabis
+                ? '<span style="color:red; font-size:11px; font-weight:600;">Stok Habis</span>'
+                : `<span style="color:#5f6368; font-size:11px; display:block; margin-top:2px;">Sisa stok: <b>${stok}</b></span>`;
+
+            html += `
+                <div class="product-card">
+                    <img src="${p.foto || ''}" loading="lazy">
+                    <div class="product-content">
+                        <div>
+                            <strong>${p.namaProduct}</strong><br>
+                            ${priceHtml}
+                            ${stockInfo}
+                        </div>
+                        <div class="btn-box-area" id="btn-box-${p.id}">
+                            ${isHabis ? '<span style="color:red; font-size:12px;">Habis</span>' : '<button class="btn-add-initial" onclick="updateCart(\''+p.id+'\', 1)">+ Beli</button>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('productList').innerHTML = html;
+    }
+
+    function updateCart(id, delta) {
+        let p = products.find(function(item) { return String(item.id) === String(id); });
+        if (!p) return;
+        let hg = Number(p.harga) || 0;
+        let disc = Number(p.diskon) || 0;
+        let hargaFinal = disc > 0 ? (hg - (hg * (disc / 100))) : hg;
+
+        if (!cart[id]) cart[id] = { name: p.namaProduct, price: hargaFinal, qty: 0, maxStok: Number(p.stok) };
+        if (delta > 0 && cart[id].qty + delta > cart[id].maxStok) return alert("Stok tidak cukup!");
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
+
+        let box = document.getElementById('btn-box-' + id);
+        box.innerHTML = cart[id]
+            ? '<div class="btn-qty-box"><button class="btn-qty" onclick="updateCart(\''+id+'\', -1)">-</button><span>'+cart[id].qty+'</span><button class="btn-qty" onclick="updateCart(\''+id+'\', 1)">+</button></div>'
+            : '<button class="btn-add-initial" onclick="updateCart(\''+id+'\', 1)">+ Beli</button>';
+        refreshCartBar();
+    }
+
+    function refreshCartBar() {
+        let total = 0, count = 0;
+        for (let k in cart) { total += cart[k].price * cart[k].qty; count += cart[k].qty; }
+        document.getElementById('cartBar').style.display = (count > 0) ? 'flex' : 'none';
+        document.getElementById('cartQty').innerText = count;
+        document.getElementById('cartTotal').innerText = "Rp " + total.toLocaleString('id-ID');
+    }
+
+    function bukaModalTrx() { document.getElementById('trxModal').style.display = 'flex'; }
+    function tutupModalTrx() { document.getElementById('trxModal').style.display = 'none'; }
+
+    function prosesOrderWA() {
+        let nama = document.getElementById('buyerName').value.trim();
+        let wa = document.getElementById('buyerWa').value.trim();
+        let pay = document.getElementById('metodePembayaran').value;
+
+        if (!nama || !wa) return alert("Lengkapi Nama & WA!");
+
+        let items = [];
+        let detailStr = "";
+        let total = 0;
+
+        for (let k in cart) {
+            items.push({ id: k, qty: cart[k].qty });
+            total += cart[k].price * cart[k].qty;
+            detailStr += "- " + cart[k].name + " (" + cart[k].qty + "x)\n";
+        }
+
+        var cleanWa = String(storeWa || "").replace(/[^0-9]/g, '');
+
+        callBackend("simpanTransaksi", {
+            storeId: storeId,
+            namaPembeli: nama,
+            waPembeli: wa,
+            detailPesanan: detailStr,
+            totalHarga: total,
+            metodePembayaran: pay,
+            items: items
+        }).then(function() {
+            if (cleanWa) {
+                window.open("https://wa.me/" + cleanWa + "?text=" + encodeURIComponent("*PESANAN*\nNama: "+nama+"\nWA: "+wa+"\n\n"+detailStr+"\nTotal: Rp "+total.toLocaleString('id-ID')+"\nMetode Bayar: "+pay), '_blank');
+            }
+            tutupModalTrx();
+        }).catch(function(err) {
+            alert("Gagal menyimpan transaksi: " + err.message);
+        });
+    }
+</script>
+</body>
+</html>
