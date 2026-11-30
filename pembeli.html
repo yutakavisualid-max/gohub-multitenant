@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -160,6 +160,7 @@
     <div>
         <div style="font-size: 12px; color: #5f6368;">Total (<span id="cartQty">0</span> produk)</div>
         <div style="font-size: 16px; font-weight: 700; color: #c5221f;" id="cartTotal">Rp 0</div>
+        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Belum termasuk ongkir</div>
     </div>
     <button class="btn-confirm" onclick="bukaModalTrx()">Konfirmasi</button>
 </div>
@@ -177,6 +178,9 @@
             <option value="Transfer Bank">Transfer Bank</option>
             <option value="QRIS">QRIS</option>
         </select>
+        <div style="background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; font-size: 12px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; line-height: 1.4;">
+            Catatan: Harga di atas <strong>belum termasuk ongkir</strong>. Alamat lengkap dan pilihan pengiriman akan dikonfirmasi lanjut via WhatsApp.
+        </div>
         <button class="btn-confirm" style="width:100%; margin-top:8px;" onclick="prosesOrderWA()">🚀 Kirim Pesanan ke WhatsApp</button>
         <button style="width:100%; margin-top:8px; background:#5f6368; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer;" onclick="tutupModalTrx()">Batal</button>
     </div>
@@ -340,7 +344,7 @@
             items: items
         }).then(function() {
             if (cleanWa) {
-                window.open("https://wa.me/" + cleanWa + "?text=" + encodeURIComponent("*PESANAN*\nNama: "+nama+"\nWA: "+wa+"\n\n"+detailStr+"\nTotal: Rp "+total.toLocaleString('id-ID')+"\nMetode Bayar: "+pay), '_blank');
+                window.open("https://wa.me/" + cleanWa + "?text=" + encodeURIComponent("*PESANAN*\nNama: "+nama+"\nWA: "+wa+"\n\n"+detailStr+"\nTotal: Rp "+total.toLocaleString('id-ID')+" (Belum termasuk ongkir)\nMetode Bayar: "+pay+"\n_Alamat & ongkir akan dikonfirmasi via chat._"), '_blank');
             }
             tutupModalTrx();
         }).catch(function(err) {
