@@ -174,12 +174,13 @@
         <input type="tel" id="buyerWa" placeholder="08xxxxxxxxxx">
         <label>Metode Pembayaran:</label>
         <select id="metodePembayaran">
-            <option value="COD">COD (Bayar di Tempat)</option>
+            <!-- COD disembunyikan sementara agar pembeli bayar di awal (QRIS / Transfer Bank) -->
+            <option value="COD" disabled hidden style="display:none;">COD (Bayar di Tempat)</option>
+            <option value="QRIS" selected>QRIS</option>
             <option value="Transfer Bank">Transfer Bank</option>
-            <option value="QRIS">QRIS</option>
         </select>
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; color: #475569; font-size: 12px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; line-height: 1.4;">
-            Catatan: Harga di atas <strong>belum termasuk ongkir</strong>. Alamat lengkap dan pilihan pengiriman akan dikonfirmasi lanjut via WhatsApp.
+            Catatan: Pembayaran diproses via <strong>QRIS / Transfer Bank</strong> sebelum barang disiapkan/dikirim, dan harga di atas <strong>belum termasuk ongkir</strong>. Alamat lengkap dan pilihan pengiriman akan dikonfirmasi lanjut via WhatsApp.
         </div>
         <button class="btn-confirm" style="width:100%; margin-top:8px;" onclick="prosesOrderWA()">🚀 Kirim Pesanan ke WhatsApp</button>
         <button style="width:100%; margin-top:8px; background:#5f6368; color:white; border:none; padding:12px; border-radius:10px; cursor:pointer;" onclick="tutupModalTrx()">Batal</button>
